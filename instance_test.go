@@ -47,6 +47,15 @@ func TestRender(t *testing.T) {
 	assertRecorder(t, recorder, http.StatusOK, expect)
 }
 
+func TestUseNilResetsToDefault(t *testing.T) {
+	Use(nil)
+	recorder := httptest.NewRecorder()
+	// Should not panic; returns missing template error from default config.
+	if err := Render(recorder, http.StatusOK, "index", M{}); err == nil {
+		t.Fatal("expected error from default instance, got nil")
+	}
+}
+
 func assertRecorder(t *testing.T, recorder *httptest.ResponseRecorder, expectStatusCode int, expectOut string) {
 	result := recorder.Result()
 	if result.StatusCode != expectStatusCode {

@@ -1,19 +1,19 @@
-//Package goview a lightweight, minimalist and idiomatic template library
-//based on golang html/template for building Go web application.
+// Package goview is a lightweight, minimalist and idiomatic template library
+// based on Go's html/template for building Go web applications.
 //
-//Example:
+// Example:
 //
 //	package main
 //
 //	import (
 //		"fmt"
-//		"github.com/foolin/goview"
 //		"net/http"
+//
+//		"github.com/aveyuan/goview"
 //	)
 //
 //	func main() {
-//
-//		//render index use `index` without `.html` extension, that will render with master layout.
+//		// Render index using "index" without ".html" extension to render with master layout.
 //		http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 //			err := goview.Render(w, http.StatusOK, "index", goview.M{
 //				"title": "Index title!",
@@ -22,49 +22,24 @@
 //				},
 //			})
 //			if err != nil {
-//				fmt.Fprintf(w, "Render index error: %v!", err)
+//				http.Error(w, fmt.Sprintf("Render index error: %v", err), http.StatusInternalServerError)
 //			}
-//
 //		})
 //
-//		//render page use `page.html` with '.html' will only file template without master layout.
+//		// Render page using "page.html" with ".html" extension to render without master layout.
 //		http.HandleFunc("/page", func(w http.ResponseWriter, r *http.Request) {
 //			err := goview.Render(w, http.StatusOK, "page.html", goview.M{"title": "Page file title!!"})
 //			if err != nil {
-//				fmt.Fprintf(w, "Render page.html error: %v!", err)
+//				http.Error(w, fmt.Sprintf("Render page.html error: %v", err), http.StatusInternalServerError)
 //			}
 //		})
 //
 //		fmt.Println("Listening and serving HTTP on :9090")
-//		http.ListenAndServe(":9090", nil)
-//
+//		_ = http.ListenAndServe(":9090", nil)
 //	}
 //
+// Learn more at https://github.com/aveyuan/goview
 //
-//Project structure:
-//
-//   |-- app/views/
-//	   |--- index.html
-//	   |--- page.html
-//	   |-- layouts/
-//		   |--- footer.html
-//		   |--- master.html
-//
-//Learn more at https://github.com/foolin/goview
-//
-//
-//
-//================== Supports ==================
-//
-//Ginview for Gin framework:
-//https://godoc.org/github.com/foolin/goview/supports/ginview
-//
-//Echoview for Echo framework:
-//https://godoc.org/github.com/foolin/goview/supports/echoview
-//
-//Gorice for Go.rice:
-//https://godoc.org/github.com/foolin/goview/supports/gorice
-//
-//Examples:
-//https://github.com/foolin/goview/_examples
+// Supports:
+//   - ginview for Gin framework: https://pkg.go.dev/github.com/aveyuan/goview/supports/ginview
 package goview

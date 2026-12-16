@@ -11,7 +11,7 @@ import (
 	"github.com/gin-gonic/gin/render"
 )
 
-const templateEngineKey = "foolin-goview-ginview"
+const templateEngineKey = "aveyuan-goview-ginview"
 
 // ViewEngine view engine for gin
 type ViewEngine struct {
@@ -22,7 +22,7 @@ type ViewEngine struct {
 type ViewRender struct {
 	Engine *ViewEngine
 	Name   string
-	Data   interface{}
+	Data   any
 }
 
 // New new view engine for gin
@@ -43,7 +43,7 @@ func Default() *ViewEngine {
 }
 
 // Instance implement gin interface
-func (e *ViewEngine) Instance(name string, data interface{}) render.Render {
+func (e *ViewEngine) Instance(name string, data any) render.Render {
 	return ViewRender{
 		Engine: e,
 		Name:   name,
@@ -52,32 +52,31 @@ func (e *ViewEngine) Instance(name string, data interface{}) render.Render {
 }
 
 // HTML render html
-func (e *ViewEngine) HTML(ctx *gin.Context, code int, name string, data interface{}) {
+func (e *ViewEngine) HTML(ctx *gin.Context, code int, name string, data any) {
 	instance := e.Instance(name, data)
-	ctx.Header("Content-Type", "text/html; charset=utf-8")
 	ctx.Render(code, instance)
 }
 
-// Render (YAML) marshals the given interface object and writes data with custom ContentType.
+// Render renders the template into a buffer first and writes it to w.
+// On error, it avoids partial output and renders an HTML-escaped error page.
 func (v ViewRender) Render(w http.ResponseWriter) error {
-	err := v.Engine.RenderWriter(w, v.Name, v.Data)
+	out, err := v.Engine.RenderString(v.Name, v.Data)
 	if err == nil {
-		return nil
+		v.WriteContentType(w)
+		_, writeErr := io.WriteString(w, out)
+		return writeErr
 	}
 
 	fmt.Fprintf(gin.DefaultErrorWriter, "[goview] render %q error: %v\n", v.Name, err)
 
-	if rw, ok := w.(gin.ResponseWriter); ok {
-		if !rw.Written() {
-			if rw.Status() < http.StatusBadRequest {
-				rw.WriteHeader(http.StatusInternalServerError)
-			}
-		}
-	}
+	v.WriteContentType(w)
 
-	header := w.Header()
-	if val := header["Content-Type"]; len(val) == 0 {
-		header["Content-Type"] = goview.HTMLContentType
+	if rw, ok := w.(gin.ResponseWriter); ok {
+		if !rw.Written() && rw.Status() < http.StatusBadRequest {
+			rw.WriteHeader(http.StatusInternalServerError)
+		}
+	} else {
+		w.WriteHeader(http.StatusInternalServerError)
 	}
 
 	escapedErr := html.EscapeString(err.Error())
@@ -96,7 +95,7 @@ func (v ViewRender) WriteContentType(w http.ResponseWriter) {
 	}
 }
 
-// NewMiddleware gin middleware for func `gintemplate.HTML()`
+// NewMiddleware gin middleware for func `ginview.HTML()`
 func NewMiddleware(config *goview.Config) gin.HandlerFunc {
 	return Middleware(New(config))
 }
@@ -111,16 +110,15 @@ func Middleware(e *ViewEngine) gin.HandlerFunc {
 	}
 }
 
-// HTML html render for template
+// HTML html render for template.
 // You should use helper func `Middleware()` to set the supplied
-// TemplateEngine and make `HTML()` work validly.
-func HTML(ctx *gin.Context, code int, name string, data interface{}) {
+// ViewEngine and make `HTML()` work validly.
+func HTML(ctx *gin.Context, code int, name string, data any) {
 	if val, ok := ctx.Get(templateEngineKey); ok {
 		if e, ok := val.(*ViewEngine); ok {
 			e.HTML(ctx, code, name, data)
 			return
 		}
 	}
-	ctx.Header("Content-Type", "text/html; charset=utf-8")
 	ctx.HTML(code, name, data)
 }

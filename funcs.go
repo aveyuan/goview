@@ -35,6 +35,9 @@ func builtinFuncMap() template.FuncMap {
 			return m, nil
 		},
 		"urlquery": func(v any) template.URL {
+			if v == nil {
+				return ""
+			}
 			return template.URL(url.QueryEscape(fmt.Sprint(v)))
 		},
 		"date": func(v any, layout string) (string, error) {
@@ -62,9 +65,15 @@ func builtinFuncMap() template.FuncMap {
 			return template.JS(b), nil
 		},
 		"escape": func(s any) template.HTML {
+			if s == nil {
+				return ""
+			}
 			return template.HTML(template.HTMLEscapeString(fmt.Sprint(s)))
 		},
 		"safeHTML": func(s any) template.HTML {
+			if s == nil {
+				return ""
+			}
 			return template.HTML(fmt.Sprint(s))
 		},
 	}

@@ -95,7 +95,7 @@ Use new instance with config:
             },
         },
         DisableCache: true,
-	Delims:    Delims{Left: "{{", Right: "}}"},
+        Delims:       goview.Delims{Left: "{{", Right: "}}"},
     })
     
     //Set new instance
@@ -125,7 +125,7 @@ Use multiple instance with config:
             },
         },
         DisableCache: true,
-	Delims:       Delims{Left: "{{", Right: "}}"},
+        Delims:       goview.Delims{Left: "{{", Right: "}}"},
     })
     
     //write http.ResponseWriter
@@ -146,7 +146,7 @@ Use multiple instance with config:
             },
         },
         DisableCache: true,
-	Delims:       Delims{Left: "{{", Right: "}}"},
+        Delims:       goview.Delims{Left: "{{", Right: "}}"},
     })
     
     //write http.ResponseWriter
@@ -169,7 +169,8 @@ goview.Config{
         // more funcs
     },
     DisableCache: false, //if disable cache, auto reload template file for debug.
-    Delims:       Delims{Left: "{{", Right: "}}"},
+    Delims:       goview.Delims{Left: "{{", Right: "}}"},
+    FS:           nil, //optional io/fs.FS (e.g. embed.FS)
 }
 ```
 
@@ -187,14 +188,20 @@ gv.SetDisableCache(true)
 // disable auto reload (enable template cache)
 gv.SetDisableCache(false)
 
+// clear cached templates at runtime
+gv.ClearCache()
+
 _ = gv.DisableCache()
 ```
 
 ### Include syntax
 
 ```go
-//template file
+//template file (inherits current template data)
 {{include "layouts/footer"}}
+
+//or pass explicit data to the included template
+{{include "layouts/footer" .FooterData}}
 ```
 
 ### Render name: 
@@ -375,9 +382,9 @@ Example:
 
 #### include
 
-`include(name) (template.HTML, error)`
+`include(name, [data]) (template.HTML, error)`
 
-Renders another template and returns the result.
+Renders another template and returns the result. Optionally accepts a second argument as the data passed to the included template (defaults to the current template data).
 
 Example:
 
